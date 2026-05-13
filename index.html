@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Flag or Fake Quiz</title>
+
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700;900&display=swap" rel="stylesheet">
+
+  <style>
+    :root { 
+      --vh: 1vh; 
+    }
+
+    body { 
+      font-family: 'DM Sans', sans-serif; 
+    }
+
+    .flag-img {
+      width: 160px;
+      height: 100px;
+      object-fit: fill;
+      border: 4px solid #1a5c45;
+      border-radius: 12px;
+      background: #fff;
+      padding: 0;
+      display: block;
+    }
+
+    .flag-img-sm {
+      width: 110px;
+      height: 70px;
+      object-fit: fill;
+      border: 3px solid #1a5c45;
+      border-radius: 8px;
+      background: #fff;
+      padding: 0;
+      display: block;
+    }
+
+    .flag-numbered { 
+      position: relative; 
+      display: inline-block; 
+    }
+
+    .flag-number {
+      position: absolute;
+      top: -8px;
+      left: -8px;
+      width: 24px;
+      height: 24px;
+      background: #0f766e;
+      color: #fff;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      border: 2px solid #fff;
+      z-index: 2;
+    }
+
+    .option-btn { 
+      transition: all 0.2s; 
+    }
+
+    .option-btn:hover { 
+      transform: scale(1.02); 
+    }
+
+    .option-btn.correct { 
+      background: #d1fae5 !important; 
+      border-color: #059669 !important; 
+    }
+
+    .option-btn.wrong { 
+      background: #fee2e2 !important; 
+      border-color: #dc2626 !important; 
+    }
+
+    @keyframes popIn {
+      0% { 
+        transform: scale(0) rotate(-10deg); 
+        opacity: 0; 
+      }
+
+      50% { 
+        transform: scale(1.2) rotate(5deg); 
+      }
+
+      100% { 
+        transform: scale(1) rotate(0deg); 
+        opacity: 1; 
+      }
+    }
+
+    .pop-in { 
+      animation: popIn 0.6s ease-out forwards; 
+    }
+
+    @keyframes slideUp {
+      from { 
+        transform: translateY(30px); 
+        opacity: 0; 
+      }
+
+      to { 
+        transform: translateY(0); 
+        opacity: 1; 
+      }
+    }
+
+    .slide-up { 
+      animation: slideUp 0.4s ease-out forwards; 
+    }
+
+    .emoji-float {
+      position: fixed;
+      animation: floatUp 8s linear infinite;
+      opacity: 0.2;
+      font-size: 2rem;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    @keyframes floatUp {
+      0% { 
+        transform: translateY(100vh) rotate(0deg); 
+        opacity: 0; 
+      }
+
+      10% { 
+        opacity: 0.2; 
+      }
+
+      90% { 
+        opacity: 0.2; 
+      }
+
+      100% { 
+        transform: translateY(-100px) rotate(360deg); 
+        opacity: 0; 
+      }
+    }
+  </style>
+</head>
+
+<body class="min-h-screen w-full" style="background: linear-gradient(135deg, rgb(181,232,247), rgb(125,211,196), rgb(168,230,207));">
+
+  <div id="emoji-bg" aria-hidden="true"></div>
+
+  <div class="quiz-container w-full max-w-3xl mx-auto px-4 py-6 relative z-10">
+
+    <section id="slide-register" class="slide-up">
+      <div class="text-center mb-8">
+        <h1 class="text-4xl font-black mb-2" style="color: rgb(15,76,58);">
+          🏳️ Flag or Fake 🏴
+        </h1>
+
+        <p class="text-lg" style="color: rgb(26,92,69);">
+          ✈️ Seberapa jago kamu mengenali bendera negara? ☀️🌍
+        </p>
+      </div>
+
+      <div class="bg-white/80 backdrop-blur rounded-2xl p-6 shadow-lg max-w-md mx-auto">
+        <form id="reg-form" class="space-y-4">
+
+          <div>
+            <label class="block font-semibold mb-1" for="inp-name" style="color: rgb(26,92,69);">
+              📝 Nama Lengkap
+            </label>
+            <input 
+              id="inp-name" 
+              type="text" 
+              required 
+              class="w-full px-4 py-3 rounded-xl border-2 border-emerald-300 focus:border-emerald-600 focus:outline-none text-lg" 
+              placeholder="Contoh: Annie"
+            >
+          </div>
+
+          <div>
+            <label class="block font-semibold mb-1" for="inp-jurusan" style="color: rgb(26,92,69);">
+              🎓 Jurusan
+            </label>
+            <input 
+              id="inp-jurusan" 
+              type="text" 
+              required 
+              class="w-full px-4 py-3 rounded-xl border-2 border-emerald-300 focus:border-emerald-600 focus:outline-none text-lg" 
+              placeholder="Contoh: Psikologi"
+            >
+          </div>
+
+          <div>
+            <label class="block font-semibold mb-1" for="inp-angkatan" style="color: rgb(26,92,69);">
+              📅 Tahun Angkatan
+            </label>
+            <input 
+              id="inp-angkatan" 
+              type="text" 
+              inputmode="numeric" 
+              pattern="[0-9]*" 
+              maxlength="4" 
+              required 
+              class="w-full px-4 py-3 rounded-xl border-2 border-emerald-300 focus:border-emerald-600 focus:outline-none text-lg" 
+              placeholder="Contoh: 2023"
+            >
+          </div>
+
+          <div>
+            <label class="block font-semibold mb-1" for="inp-email" style="color: rgb(26,92,69);">
+              📧 Alamat Email
+            </label>
+            <input 
+              id="inp-email" 
+              type="email" 
+              required 
+              class="w-full px-4 py-3 rounded-xl border-2 border-emerald-300 focus:border-emerald-600 focus:outline-none text-lg" 
+              placeholder="Contoh: nama@email.com"
+            >
+          </div>
+
+          <button 
+            type="submit" 
+            class="w-full py-3 rounded-xl text-lg font-bold shadow-md hover:shadow-lg transition-all" 
+            style="background: rgb(15,118,110); color: #fff;"
+          >
+            🚀 Mulai Kuis!
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <section id="slide-level" class="hidden">
+      <div class="flex flex-col items-center justify-center min-h-[80vh]">
+        <div class="text-center pop-in">
+          <div class="text-6xl mb-4" id="level-emojis"></div>
+          <h2 id="level-title" class="text-5xl font-black text-white drop-shadow-lg mb-4"></h2>
+          <p id="level-desc" class="text-xl text-white/90 mb-8"></p>
+
+          <button 
+            id="btn-start-level" 
+            class="px-8 py-3 rounded-xl text-lg font-bold shadow-md hover:shadow-lg transition-all" 
+            style="background: rgb(15,118,110); color: #fff;"
+          >
+            ▶️ Mulai!
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section id="slide-question" class="hidden">
+      <div class="bg-white/80 backdrop-blur rounded-2xl p-5 shadow-lg">
+
+        <div class="flex justify-between items-center mb-4">
+          <span id="q-counter" class="font-bold text-emerald-800 text-lg"></span>
+          <span id="q-score" class="font-bold text-sky-700 text-lg"></span>
+        </div>
+
+        <div id="q-images" class="flex flex-wrap justify-center items-center gap-4 mb-4"></div>
+
+        <p id="q-text" class="text-center font-semibold text-lg mb-4 text-gray-800"></p>
+
+        <div id="q-options" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+      </div>
+    </section>
+
+    <section id="slide-results" class="hidden">
+      <div class="text-center mb-6 slide-up">
+        <h2 class="text-3xl font-black mb-2" style="color: rgb(15,76,58);">
+          🏆 Hasil Kuis Kamu!
+        </h2>
+
+        <div id="results-score" class="text-5xl font-black text-emerald-700 mb-2"></div>
+
+        <p class="text-lg mb-1" style="color: rgb(26,92,69);">
+          🌟 Hebat! Kamu sudah berusaha dengan baik. Terus belajar dan jangan pernah menyerah! Kamu luar biasa! 💪✨
+        </p>
+
+        <p id="results-detail" class="text-gray-600 mb-4"></p>
+      </div>
+
+      <div id="results-review" class="space-y-3 mb-6 max-h-[60vh] overflow-y-auto"></div>
+
+      <div class="text-center">
+        <button 
+          id="btn-retry" 
+          class="px-8 py-3 rounded-xl text-lg font-bold shadow-md hover:shadow-lg transition-all" 
+          style="background: rgb(15,118,110); color: #fff;"
+        >
+          🔄 Ulangi
+        </button>
+      </div>
+
+      <div id="submit-status" class="text-center mt-3 text-sm text-gray-500"></div>
+    </section>
+
+  </div>
+
+  <script>
+    const F = {
+      ID: 'https://flagcdn.com/w160/id.png',
+      TH: 'https://flagcdn.com/w160/th.png',
+      VN: 'https://flagcdn.com/w160/vn.png',
+      MY: 'https://flagcdn.com/w160/my.png',
+      SG: 'https://flagcdn.com/w160/sg.png',
+      PH: 'https://flagcdn.com/w160/ph.png',
+      MM: 'https://flagcdn.com/w160/mm.png',
+      KH: 'https://flagcdn.com/w160/kh.png',
+      LA: 'https://flagcdn.com/w160/la.png',
+      BN: 'https://flagcdn.com/w160/bn.png',
+      TL: 'https://flagcdn.com/w160/tl.png'
+    };
+
+    const level1 = [
+      { flag: [F.TH], q: 'Bendera di atas berasal dari negara mana?', opts: ['Laos', 'Bangladesh', 'Myanmar', 'Thailand'], ans: 3 },
+      { flag: [F.VN], q: 'Bendera di atas berasal dari negara mana?', opts: ['China', 'Maroko', 'Vietnam', 'Hongkong'], ans: 2 },
+      { flag: [F.SG], q: 'Bendera di atas berasal dari negara mana?', opts: ['Singapura', 'Turki', 'Malaysia', 'Austria'], ans: 0 },
+      { flag: [F.KH], q: 'Bendera di atas berasal dari negara mana?', opts: ['Brunei Darussalam', 'Haiti', 'Timor Leste', 'Kamboja'], ans: 3 },
+      { flag: [F.MM], q: 'Bendera di atas berasal dari negara mana?', opts: ['Ghana', 'Myanmar', 'Brunei Darussalam', 'Vietnam'], ans: 1 },
+      { flag: [F.MY], q: 'Bendera di atas berasal dari negara mana?', opts: ['Singapura', 'Amerika Serikat', 'Malaysia', 'Filipina'], ans: 2 },
+      { flag: [F.TL], q: 'Bendera di atas berasal dari negara mana?', opts: ['Papua Nugini', 'Afrika Selatan', 'Mongolia', 'Timor Leste'], ans: 3 },
+      { flag: [F.LA], q: 'Bendera di atas berasal dari negara mana?', opts: ['Kamboja', 'Taiwan', 'Laos', 'Korea Utara'], ans: 2 },
+      { flag: [F.BN], q: 'Bendera di atas berasal dari negara mana?', opts: ['Brunei Darussalam', 'Sri Lanka', 'Bhutan', 'Ukraina'], ans: 0 },
+      { flag: [F.PH], q: 'Bendera di atas berasal dari negara mana?', opts: ['Chili', 'Filipina', 'Myanmar', 'Kamboja'], ans: 1 }
+    ];
+
+    const level2 = [
+      { flag: [F.ID, F.MY, F.TH, F.SG], q: 'Negara manakah yang benderanya TIDAK termasuk dalam empat gambar di atas?', opts: ['Indonesia', 'Thailand', 'Malaysia', 'Vietnam'], ans: 3 },
+      { flag: [F.BN, F.LA, F.KH, F.VN], q: 'Negara manakah yang benderanya TIDAK termasuk dalam empat gambar di atas?', opts: ['Brunei Darussalam', 'Laos', 'Kamboja', 'Thailand'], ans: 3 },
+      { flag: [F.MM, F.SG, F.TL, F.MY], q: 'Negara manakah yang benderanya TIDAK termasuk dalam empat gambar di atas?', opts: ['Myanmar', 'Singapura', 'Filipina', 'Timor Leste'], ans: 2 },
+      { flag: [F.PH, F.BN, F.VN, F.LA], q: 'Negara manakah yang benderanya TIDAK termasuk dalam empat gambar di atas?', opts: ['Filipina', 'Kamboja', 'Brunei Darussalam', 'Vietnam'], ans: 1 },
+      { flag: [F.MY, F.SG, F.TH, F.PH], q: 'Negara manakah yang benderanya TIDAK termasuk dalam empat gambar di atas?', opts: ['Indonesia', 'Singapura', 'Thailand', 'Malaysia'], ans: 0 },
+      { flag: [F.TH, F.LA, F.ID, F.KH], q: 'Negara manakah yang benderanya TIDAK termasuk dalam empat gambar di atas?', opts: ['Thailand', 'Laos', 'Malaysia', 'Indonesia'], ans: 2 },
+      { flag: [F.TL, F.VN, F.PH, F.SG], q: 'Negara manakah yang benderanya TIDAK termasuk dalam empat gambar di atas?', opts: ['Timor Leste', 'Vietnam', 'Filipina', 'Myanmar'], ans: 3 },
+      { flag: [F.SG, F.MY, F.TH, F.LA], q: 'Negara manakah yang benderanya TIDAK termasuk dalam empat gambar di atas?', opts: ['Singapura', 'Kamboja', 'Malaysia', 'Thailand'], ans: 1 },
+      { flag: [F.ID, F.MM, F.KH, F.BN], q: 'Negara manakah yang benderanya TIDAK termasuk dalam empat gambar di atas?', opts: ['Thailand', 'Indonesia', 'Myanmar', 'Kamboja'], ans: 0 },
+      { flag: [F.LA, F.BN, F.TL, F.VN], q: 'Negara manakah yang benderanya TIDAK termasuk dalam empat gambar di atas?', opts: ['Laos', 'Brunei Darussalam', 'Filipina', 'Timor Leste'], ans: 2 },
+      { flag: [F.TH, F.MY, F.VN, F.SG], q: 'Negara manakah yang benderanya TIDAK termasuk dalam empat gambar di atas?', opts: ['Thailand', 'Malaysia', 'Laos', 'Vietnam'], ans: 2 },
+      { flag: [F.ID, F.MM, F.PH, F.TL], q: 'Negara manakah yang benderanya TIDAK termasuk dalam empat gambar di atas?', opts: ['Thailand', 'Myanmar', 'Filipina', 'Indonesia'], ans: 0 },
+      { flag: [F.BN, F.LA, F.VN, F.MY], q: 'Negara manakah yang benderanya TIDAK termasuk dalam empat gambar di atas?', opts: ['Brunei Darussalam', 'Laos', 'Vietnam', 'Kamboja'], ans: 3 },
+      { flag: [F.SG, F.TH, F.KH, F.ID], q: 'Negara manakah yang benderanya TIDAK termasuk dalam empat gambar di atas?', opts: ['Singapura', 'Brunei Darussalam', 'Kamboja', 'Thailand'], ans: 1 },
+      { flag: [F.MM, F.MY, F.PH, F.BN], q: 'Negara manakah yang benderanya TIDAK termasuk dalam empat gambar di atas?', opts: ['Myanmar', 'Malaysia', 'Filipina', 'Timor Leste'], ans: 3 }
+    ];
+
+    const level3 = [
+      { flag: [F.ID, F.TH, F.VN, F.PH], q: 'Urutkan nama negara sesuai bendera di atas:', opts: ['Indonesia – Thailand – Vietnam – Filipina', 'Thailand – Indonesia – Vietnam – Filipina', 'Indonesia – Vietnam – Thailand – Filipina', 'Filipina – Indonesia – Thailand – Vietnam'], ans: 0 },
+      { flag: [F.VN, F.PH, F.TH, F.ID], q: 'Urutkan nama negara sesuai bendera di atas:', opts: ['Vietnam, Filipina, Thailand, Indonesia', 'Kamboja, Filipina, Laos, Indonesia', 'Vietnam, Malaysia, Thailand, Monako', 'Myanmar, Filipina, Thailand, Indonesia'], ans: 0 },
+      { flag: [F.TH, F.VN, F.MY, F.SG], q: 'Urutkan nama negara sesuai bendera di atas:', opts: ['Kamboja, Vietnam, Filipina, Singapura', 'Thailand, Laos, Malaysia, Indonesia', 'Thailand, Vietnam, Malaysia, Singapura', 'Thailand, Myanmar, Indonesia, Singapura'], ans: 2 },
+      { flag: [F.BN, F.KH, F.MM, F.LA], q: 'Urutkan nama negara sesuai bendera di atas:', opts: ['Brunei Darussalam, Laos, Myanmar, Kamboja', 'Malaysia, Kamboja, Vietnam, Laos', 'Brunei Darussalam, Kamboja, Myanmar, Laos', 'Timor Leste, Kamboja, Myanmar, Thailand'], ans: 2 },
+      { flag: [F.TL, F.PH, F.VN, F.KH], q: 'Urutkan nama negara sesuai bendera di atas:', opts: ['Timor Leste, Filipina, Vietnam, Kamboja', 'Myanmar, Filipina, Thailand, Kamboja', 'Timor Leste, Indonesia, Vietnam, Laos', 'Papua Nugini, Filipina, Laos, Kamboja'], ans: 0 },
+      { flag: [F.LA, F.BN, F.SG, F.MY], q: 'Urutkan nama negara sesuai bendera di atas:', opts: ['Kamboja, Brunei Darussalam, Indonesia, Malaysia', 'Laos, Brunei Darussalam, Singapura, Malaysia', 'Thailand, Brunei Darussalam, Singapura, Filipina', 'Laos, Malaysia, Singapura, Brunei Darussalam'], ans: 1 },
+      { flag: [F.MM, F.LA, F.TL, F.BN], q: 'Urutkan nama negara sesuai bendera di atas:', opts: ['Vietnam, Laos, Timor Leste, Kamboja', 'Myanmar, Laos, Timor Leste, Brunei Darussalam', 'Myanmar, Thailand, Timor Leste, Brunei Darussalam', 'Kamboja, Laos, Filipina, Brunei Darussalam'], ans: 1 },
+      { flag: [F.KH, F.TL, F.LA, F.VN], q: 'Urutkan nama negara sesuai bendera di atas:', opts: ['Kamboja, Timor Leste, Laos, Vietnam', 'Thailand, Timor Leste, Myanmar, Vietnam', 'Kamboja, Filipina, Laos, Myanmar', 'Laos, Timor Leste, Kamboja, Vietnam'], ans: 0 },
+      { flag: [F.BN, F.MM, F.KH, F.PH], q: 'Urutkan nama negara sesuai bendera di atas:', opts: ['Brunei Darussalam, Thailand, Kamboja, Malaysia', 'Timor Leste, Myanmar, Kamboja, Filipina', 'Brunei Darussalam, Myanmar, Kamboja, Filipina', 'Brunei Darussalam, Laos, Thailand, Filipina'], ans: 2 },
+      { flag: [F.LA, F.MM, F.TL, F.KH], q: 'Urutkan nama negara sesuai bendera di atas:', opts: ['Vietnam, Myanmar, Filipina, Kamboja', 'Laos, Myanmar, Timor Leste, Kamboja', 'Thailand, Myanmar, Timor Leste, Laos', 'Laos, Vietnam, Timor Leste, Kamboja'], ans: 1 },
+      { flag: [F.SG, F.ID, F.PH, F.MY], q: 'Urutkan nama negara sesuai bendera di atas:', opts: ['Singapura, Indonesia, Thailand, Malaysia', 'Singapura, Indonesia, Filipina, Malaysia', 'Indonesia, Singapura, Filipina, Malaysia', 'Singapura, Monako, Filipina, Brunei Darussalam'], ans: 1 },
+      { flag: [F.TL, F.MM, F.VN, F.KH], q: 'Urutkan nama negara sesuai bendera di atas:', opts: ['Timor Leste, Myanmar, Vietnam, Kamboja', 'Filipina, Myanmar, Vietnam, Kamboja', 'Timor Leste, Laos, Vietnam, Kamboja', 'Papua Nugini, Myanmar, Vietnam, Thailand'], ans: 0 },
+      { flag: [F.LA, F.TH, F.KH, F.VN], q: 'Urutkan nama negara sesuai bendera di atas:', opts: ['Thailand, Laos, Kamboja, Vietnam', 'Laos, Thailand, Myanmar, Vietnam', 'Laos, Thailand, Kamboja, Vietnam', 'Kamboja, Thailand, Laos, Vietnam'], ans: 2 },
+      { flag: [F.BN, F.TL, F.PH, F.MM], q: 'Urutkan nama negara sesuai bendera di atas:', opts: ['Brunei Darussalam, Timor Leste, Filipina, Vietnam', 'Brunei Darussalam, Filipina, Timor Leste, Myanmar', 'Malaysia, Timor Leste, Filipina, Myanmar', 'Brunei Darussalam, Timor Leste, Filipina, Myanmar'], ans: 3 },
+      { flag: [F.MM, F.LA, F.TH, F.VN], q: 'Urutkan nama negara sesuai bendera di atas:', opts: ['Myanmar, Laos, Thailand, Vietnam', 'Vietnam, Laos, Thailand, Myanmar', 'Myanmar, Kamboja, Thailand, Vietnam', 'Laos, Myanmar, Thailand, Vietnam'], ans: 0 }
+    ];
+
+    const levels = [level1, level2, level3];
+
+    const levelDescs = [
+      'Tebak bendera negara mana!',
+      'Negara mana yang TIDAK ada di gambar?',
+      'Urutkan nama negara sesuai bendera!'
+    ];
+
+    const levelEmojis = [
+      '🏳️ 🌍 🤔',
+      '🔍 🏴 🧩',
+      '📋 🗺️ 🏆'
+    ];
+
+    let student = {};
+    let currentLevel = 0;
+    let currentQ = 0;
+    let scores = [0, 0, 0];
+    let answers = [[], [], []];
+    let answered = false;
+
+    const STORAGE_KEY = 'flagOrFakeProgress';
+
+    function saveProgress() {
+      const state = {
+        student,
+        currentLevel,
+        currentQ,
+        scores,
+        answers
+      };
+
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function loadProgress() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+
+      if (saved) {
+        try {
+          const state = JSON.parse(saved);
+
+          if (state.student && state.scores) {
+            student = state.student;
+            currentLevel = state.currentLevel;
+            currentQ = state.currentQ;
+            scores = state.scores;
+            answers = state.answers;
+            return true;
+          }
+        } catch (e) {
+          clearProgress();
+        }
+      }
+
+      return false;
+    }
+
+    function clearProgress() {
+      localStorage.removeItem(STORAGE_KEY);
+    }
+
+    function showSlide(id) {
+      document.querySelectorAll('[id^="slide-"]').forEach(s => s.classList.add('hidden'));
+      document.getElementById(id).classList.remove('hidden');
+    }
+
+    const emojiList = ['✈️', '☀️', '🇮🇩', '🌏', '⭐', '🇹🇭', '🗺️', '🇻🇳', '🌐', '🇲🇾', '📍', '🇸🇬'];
+    const bg = document.getElementById('emoji-bg');
+
+    for (let i = 0; i < 15; i++) {
+      const s = document.createElement('span');
+      s.className = 'emoji-float';
+      s.textContent = emojiList[i % emojiList.length];
+      s.style.left = Math.random() * 90 + '%';
+      s.style.animationDelay = Math.random() * 8 + 's';
+      s.style.animationDuration = 6 + Math.random() * 6 + 's';
+      bg.appendChild(s);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      if (loadProgress()) {
+        if (currentLevel >= levels.length) {
+          clearProgress();
+          showSlide('slide-register');
+        } else {
+          showLevelIntro();
+        }
+      } else {
+        showSlide('slide-register');
+      }
+    });
+
+    document.getElementById('inp-angkatan').addEventListener('input', function () {
+      this.value = this.value.replace(/[^0-9]/g, '');
+    });
+
+    document.getElementById('reg-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+
+      student.nama = document.getElementById('inp-name').value.trim();
+      student.jurusan = document.getElementById('inp-jurusan').value.trim();
+      student.angkatan = document.getElementById('inp-angkatan').value.trim();
+      student.email = document.getElementById('inp-email').value.trim();
+
+      const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+      if (!student.nama || !student.jurusan || !student.angkatan || !student.email) {
+        alert('Semua data wajib diisi.');
+        return;
+      }
+
+      if (!/^[0-9]+$/.test(student.angkatan)) {
+        alert('Tahun angkatan hanya boleh diisi angka.');
+        document.getElementById('inp-angkatan').focus();
+        return;
+      }
+
+      if (student.angkatan.length !== 4) {
+        alert('Tahun angkatan harus 4 digit. Contoh: 2023');
+        document.getElementById('inp-angkatan').focus();
+        return;
+      }
+
+      if (!emailPattern.test(student.email)) {
+        alert('Email tidak valid. Contoh: nama@email.com');
+        document.getElementById('inp-email').focus();
+        return;
+      }
+
+      clearProgress();
+
+      currentLevel = 0;
+      currentQ = 0;
+      scores = [0, 0, 0];
+      answers = [[], [], []];
+
+      saveProgress();
+      showLevelIntro();
+    });
+
+    function showLevelIntro() {
+      showSlide('slide-level');
+
+      document.getElementById('level-emojis').textContent = levelEmojis[currentLevel];
+      document.getElementById('level-title').textContent = 'Level ' + (currentLevel + 1);
+      document.getElementById('level-desc').textContent = levelDescs[currentLevel];
+
+      const sec = document.getElementById('slide-level');
+      const inner = sec.querySelector('.pop-in');
+
+      if (inner) {
+        inner.style.animation = 'none';
+        inner.offsetHeight;
+        inner.style.animation = '';
+      }
+
+      saveProgress();
+    }
+
+    document.getElementById('btn-start-level').addEventListener('click', function () {
+      showSlide('slide-question');
+      renderQuestion();
+      saveProgress();
+    });
+
+    function renderQuestion() {
+      answered = false;
+
+      const qs = levels[currentLevel];
+      const q = qs[currentQ];
+
+      document.getElementById('q-counter').textContent = 'Soal ' + (currentQ + 1) + '/' + qs.length;
+      document.getElementById('q-score').textContent = 'Skor: ' + scores[currentLevel] + '/' + qs.length;
+
+      const imgBox = document.getElementById('q-images');
+      imgBox.innerHTML = '';
+
+      const isLevel3 = currentLevel === 2;
+
+      q.flag.forEach((url, idx) => {
+        if (isLevel3) {
+          const wrap = document.createElement('div');
+          wrap.className = 'flag-numbered';
+
+          const img = document.createElement('img');
+          img.src = url;
+          img.alt = 'Bendera ' + (idx + 1);
+          img.className = 'flag-img-sm';
+          img.loading = 'eager';
+
+          const num = document.createElement('span');
+          num.className = 'flag-number';
+          num.textContent = idx + 1;
+
+          wrap.appendChild(num);
+          wrap.appendChild(img);
+          imgBox.appendChild(wrap);
+        } else {
+          const img = document.createElement('img');
+          img.src = url;
+          img.alt = 'Bendera';
+          img.className = q.flag.length > 1 ? 'flag-img-sm' : 'flag-img';
+          img.loading = 'eager';
+
+          imgBox.appendChild(img);
+        }
+      });
+
+      document.getElementById('q-text').textContent = q.q;
+
+      const optBox = document.getElementById('q-options');
+      optBox.innerHTML = '';
+
+      q.opts.forEach((opt, i) => {
+        const btn = document.createElement('button');
+
+        btn.type = 'button';
+        btn.className = 'option-btn w-full py-3 px-4 rounded-xl border-2 border-emerald-200 bg-white font-medium text-gray-800 hover:bg-emerald-50 text-left';
+        btn.textContent = String.fromCharCode(65 + i) + '. ' + opt;
+
+        btn.addEventListener('click', () => selectAnswer(i));
+
+        optBox.appendChild(btn);
+      });
+    }
+
+    function selectAnswer(idx) {
+      if (answered) return;
+
+      answered = true;
+
+      const q = levels[currentLevel][currentQ];
+      const btns = document.querySelectorAll('#q-options .option-btn');
+      const correct = idx === q.ans;
+
+      if (correct) {
+        scores[currentLevel]++;
+      }
+
+      answers[currentLevel].push({
+        qIdx: currentQ,
+        selected: idx,
+        correct: q.ans,
+        isCorrect: correct
+      });
+
+      btns[q.ans].classList.add('correct');
+
+      if (!correct) {
+        btns[idx].classList.add('wrong');
+      }
+
+      saveProgress();
+
+      setTimeout(() => {
+        currentQ++;
+
+        if (currentQ >= levels[currentLevel].length) {
+          currentLevel++;
+          currentQ = 0;
+
+          saveProgress();
+
+          if (currentLevel >= levels.length) {
+            showResults();
+          } else {
+            showLevelIntro();
+          }
+        } else {
+          saveProgress();
+          renderQuestion();
+        }
+      }, 1200);
+    }
+
+    function showResults() {
+      showSlide('slide-results');
+
+      const totalBenar = scores[0] + scores[1] + scores[2];
+      const totalSoal = levels.reduce((sum, lvl) => sum + lvl.length, 0);
+      const totalSalah = totalSoal - totalBenar;
+      const persentase = ((totalBenar / totalSoal) * 100).toFixed(2) + '%';
+
+      document.getElementById('results-score').textContent = totalBenar + ' / ' + totalSoal;
+
+      document.getElementById('results-detail').textContent =
+        'Benar: ' + totalBenar +
+        ' | Salah: ' + totalSalah +
+        ' | Persentase: ' + persentase +
+        ' | Level 1: ' + scores[0] + '/' + level1.length +
+        ' | Level 2: ' + scores[1] + '/' + level2.length +
+        ' | Level 3: ' + scores[2] + '/' + level3.length;
+
+      const review = document.getElementById('results-review');
+      review.innerHTML = '';
+
+      let hasWrong = false;
+
+      for (let lv = 0; lv < levels.length; lv++) {
+        answers[lv].forEach(a => {
+          if (!a.isCorrect) {
+            hasWrong = true;
+
+            const q = levels[lv][a.qIdx];
+            const d = document.createElement('div');
+
+            d.className = 'bg-white/80 rounded-xl p-4 border-l-4 border-red-400';
+
+            d.innerHTML =
+              '<p class="font-bold text-sm text-red-600 mb-1">Level ' + (lv + 1) + ' - Soal ' + (a.qIdx + 1) + '</p>' +
+              '<p class="text-sm text-gray-700 mb-1">' + q.q + '</p>' +
+              '<p class="text-sm"><span class="text-red-500">Jawaban kamu: ' + String.fromCharCode(65 + a.selected) + '. ' + q.opts[a.selected] + '</span></p>' +
+              '<p class="text-sm"><span class="text-emerald-600 font-semibold">Jawaban benar: ' + String.fromCharCode(65 + a.correct) + '. ' + q.opts[a.correct] + '</span></p>';
+
+            review.appendChild(d);
+          }
+        });
+      }
+
+      if (!hasWrong) {
+        const d = document.createElement('div');
+        d.className = 'bg-emerald-50 rounded-xl p-4 text-center';
+        d.innerHTML = '<p class="text-emerald-700 font-bold text-lg">🎉 Sempurna! Semua jawaban benar!</p>';
+        review.appendChild(d);
+      }
+
+      clearProgress();
+      submitToSheet(totalBenar, totalSalah, persentase, totalSoal);
+    }
+
+    function submitToSheet(totalBenar, totalSalah, persentase, totalSoal) {
+      const status = document.getElementById('submit-status');
+
+      status.textContent = 'Menyimpan hasil ke Google Sheets...';
+      status.style.color = '#6b7280';
+
+      const payload = {
+        nama: student.nama,
+        jurusan: student.jurusan,
+        angkatan: student.angkatan,
+        email: student.email,
+        totalBenar: totalBenar,
+        totalSalah: totalSalah,
+        persentase: persentase,
+        totalSoal: totalSoal
+      };
+
+      google.script.run
+        .withSuccessHandler(() => {
+          status.textContent = '✅ Hasil berhasil disimpan!';
+          status.style.color = '#059669';
+        })
+        .withFailureHandler(err => {
+          status.textContent = '❌ Gagal menyimpan: ' + err.message;
+          status.style.color = '#dc2626';
+        })
+        .submitResult(payload);
+    }
+
+    document.getElementById('btn-retry').addEventListener('click', () => {
+      clearProgress();
+
+      student = {};
+      currentLevel = 0;
+      currentQ = 0;
+      scores = [0, 0, 0];
+      answers = [[], [], []];
+      answered = false;
+
+      document.getElementById('reg-form').reset();
+      showSlide('slide-register');
+    });
+  </script>
+</body>
+</html>
